@@ -1,0 +1,10 @@
+// Minimal parish schedule — one block type (Messe), three time patterns.
+
+#telefono: 0123 456789
+#sito web: example.org
+#pagina orari: example.org/orari
+
+Messe:
+lun-ven: 18:00
+sab: 17:00 [vigilia]
+dom: 8:00, 10:30, 19:00

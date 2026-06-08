@@ -1,0 +1,13 @@
+// Same type_id (1) reached via three locale names.
+Messe:
+lun-ven: 18:00
+
+Masses:
+sab: 17:00
+
+Misas:
+dom: 10:30
+
+// NOTE: per the "repeated block label resets" rule (spec/semantics.md § 2.1),
+// only the LAST `Messe`/`Masses`/`Misas` block's case list survives. So this
+// fixture also exercises the reset semantics.

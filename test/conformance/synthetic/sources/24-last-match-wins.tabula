@@ -1,0 +1,6 @@
+// Both lun-fri and ven match Friday. The LATER case (ven) wins on Friday;
+// lun-fri wins on Mon-Thu. Exercises the last-matching-case-wins semantics
+// without overrides.
+Messe:
+lun-ven: 18:00
+ven: 19:30 [primo venerdì]

@@ -1,0 +1,14 @@
+// Two block types: masses (single times) and confessions (intervals).
+// Note the `*` flag on Sunday morning — typically marks a "festivo" mass.
+
+#telefono: 0123 456789
+#email: parrocchia@example.org
+
+Messe:
+lun-ven: 18:30
+sab: 17:30 [prefestiva]
+dom: 8:00, 10:30*, 19:00
+
+Confessioni:
+ven: 17:00-18:00
+sab: 15:00-17:00 [a richiesta]

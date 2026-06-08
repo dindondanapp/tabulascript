@@ -1,0 +1,7 @@
+#telefono: 0123 456789
+#email: synthetic@example.org
+
+Messe:
+lun-ven: 18:30
+sab: 17:30
+dom: 8:00, 10:30, 19:00

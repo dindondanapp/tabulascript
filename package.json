@@ -1,0 +1,72 @@
+{
+  "name": "@dindondanapp/tabulascript",
+  "version": "0.1.0",
+  "description": "TabulaScript — reference TypeScript implementation of the DSL used by DinDonDan to describe church mass timetables. Pure, isomorphic, zero runtime dependencies.",
+  "keywords": [
+    "dsl",
+    "parser",
+    "evaluator",
+    "timetable",
+    "church",
+    "tabulascript",
+    "dindondan"
+  ],
+  "homepage": "https://github.com/dindondanapp/tabulascript#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dindondanapp/tabulascript.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dindondanapp/tabulascript/issues"
+  },
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./spec/ast-schema.json": "./spec/ast-schema.json"
+  },
+  "files": [
+    "dist",
+    "spec/grammar.ebnf",
+    "spec/ast-schema.json",
+    "spec/semantics.md",
+    "examples",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run test/unit",
+    "test:conformance": "vitest run test/conformance",
+    "lint": "biome check .",
+    "format": "biome format --write .",
+    "spec": "ts-json-schema-generator --path 'src/types.ts' --type 'TabulaAST' --tsconfig tsconfig.json -o spec/ast-schema.json",
+    "prepublishOnly": "pnpm typecheck && pnpm lint && pnpm test && pnpm build"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "@types/node": "^22.10.0",
+    "ts-json-schema-generator": "^2.3.0",
+    "typescript": "^5.7.2",
+    "vitest": "^4.1.8"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@biomejs/biome",
+      "esbuild"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+// A longer realistic-shape fabricated source combining many features at once.
+
+#telefono: 0123 456789
+#email: synthetic@example.org
+#sito web: example.org
+#pagina orari: example.org/orari
+
+Messe:
+lun-ven: 18:30
+sab: 17:30
+dom: 8:00, 10:30, 19:00
+
+// Lenten Fridays — Stations of the Cross
+pasqua-42-pasqua-2:
+	ven: 15:00 [Via Crucis], 18:30
+
+// Easter octave
+pasqua-pasqua+6:
+	hol: 8:00, 10:30, 19:00
+	lun-ven: 8:00, 18:30
+
+// Pentecost
+pasqua+49: 8:00, 10:30 [Pentecoste], 19:00
+
+// First Sunday of every month — solemn
+hol>1/*: 10:30*
+
+// Christmas season
+25/12-6/1:
+	hol: 8:00, 10:30, 18:00
+
+Confessioni:
+ven: 17:00-18:00
+sab: 15:00-17:00
+
+Adorazione:
+gio: 17:00-18:00 [esposizione]

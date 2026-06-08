@@ -1,0 +1,9 @@
+// Single time, interval, *, [note], -, multiple comma-separated, mixed.
+Messe:
+lun: 8:00, 18:30
+mar: 19:00*
+mer: 7:30 [con il canto]
+gio:-
+ven: 18:00* [festa]
+sab: 17:00
+dom: 8:00, 10:30, 19:00

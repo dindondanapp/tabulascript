@@ -1,0 +1,4 @@
+// 30/2 is not a real date — it clamps to the last day of February (Feb 28,
+// or 29 in a leap year). Out-of-range days never spill into the next month.
+Messe:
+30/2/2026: 11:00

@@ -1,0 +1,359 @@
+{
+  "$ref": "#/definitions/TabulaAST",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BinOp": {
+      "description": "Date-expression binary operators. `-` is subtraction. See spec/grammar.ebnf.",
+      "enum": [
+        ">",
+        "<",
+        "+",
+        "-"
+      ],
+      "type": "string"
+    },
+    "CanonicalWeekday": {
+      "description": "Canonical weekday labels used inside the AST. English-derived internal IDs; user-facing aliases are resolved to these via `Env.keywords.weekdays`.",
+      "enum": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri",
+        "eve",
+        "hol"
+      ],
+      "type": "string"
+    },
+    "Case": {
+      "additionalProperties": false,
+      "description": "A compiled case: AND-chain of OR conditions → time slots. The chain is the flattened indentation hierarchy (one entry per indent level).",
+      "properties": {
+        "conditions": {
+          "description": "AND chain (one entry per indent level).",
+          "items": {
+            "$ref": "#/definitions/Condition"
+          },
+          "type": "array"
+        },
+        "line": {
+          "description": "1-indexed line in the source where the case's leaf appears, or `null` for cases that originated from host-side overrides.",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "source": {
+          "$ref": "#/definitions/CaseSource",
+          "description": "Optional discriminator; `undefined` is interpreted as `\"user\"`."
+        },
+        "times": {
+          "items": {
+            "$ref": "#/definitions/TimeSlot"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "conditions",
+        "times",
+        "line"
+      ],
+      "type": "object"
+    },
+    "CaseSource": {
+      "description": "Provenance for a case — `user` for parsed source, `override` for injected.",
+      "enum": [
+        "user",
+        "override"
+      ],
+      "type": "string"
+    },
+    "Condition": {
+      "description": "A condition is an OR over intervals (comma-separated in source).",
+      "items": {
+        "$ref": "#/definitions/Interval"
+      },
+      "type": "array"
+    },
+    "DateExpr": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "weekday",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/definitions/CanonicalWeekday"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "d": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "*",
+                  "type": "string"
+                }
+              ]
+            },
+            "kind": {
+              "const": "date",
+              "type": "string"
+            },
+            "m": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "*",
+                  "type": "string"
+                }
+              ]
+            },
+            "y": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "const": "*",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "d",
+            "m",
+            "y"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "days",
+              "type": "string"
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "variable",
+              "type": "string"
+            },
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "binop",
+              "type": "string"
+            },
+            "left": {
+              "$ref": "#/definitions/DateExpr"
+            },
+            "op": {
+              "$ref": "#/definitions/BinOp"
+            },
+            "right": {
+              "$ref": "#/definitions/DateExpr"
+            }
+          },
+          "required": [
+            "kind",
+            "op",
+            "left",
+            "right"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "A date expression node — leaf or binary operator."
+    },
+    "InfoEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "detail": {
+          "type": "string"
+        },
+        "infoId": {
+          "$ref": "#/definitions/InfoId"
+        },
+        "line": {
+          "description": "1-indexed source line.",
+          "type": "number"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "infoId",
+        "value",
+        "detail",
+        "line"
+      ],
+      "type": "object"
+    },
+    "InfoId": {
+      "description": "Stable identifier for an info block type (phone / website / …), defined externally by the host's `Env.infoBlocks`.",
+      "type": "number"
+    },
+    "Interval": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "holiday",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "eve",
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "end": {
+              "$ref": "#/definitions/DateExpr"
+            },
+            "kind": {
+              "const": "range",
+              "type": "string"
+            },
+            "start": {
+              "$ref": "#/definitions/DateExpr"
+            }
+          },
+          "required": [
+            "kind",
+            "start",
+            "end"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "A single matching interval inside a condition's OR list."
+    },
+    "TabulaAST": {
+      "additionalProperties": false,
+      "description": "Root AST. The version field gates host compatibility — bump on breaking shape changes.",
+      "properties": {
+        "info": {
+          "description": "Order-preserving.",
+          "items": {
+            "$ref": "#/definitions/InfoEntry"
+          },
+          "type": "array"
+        },
+        "structure": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/definitions/Case"
+            },
+            "type": "array"
+          },
+          "description": "Keyed by `TypeId`. Last matching case per key wins at evaluation time.",
+          "propertyNames": {
+            "description": "Stable identifier for a timetable block type (mass / confessions / …), defined externally by the host's `Env.timetableBlocks`."
+          },
+          "type": "object"
+        },
+        "version": {
+          "const": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "version",
+        "info",
+        "structure"
+      ],
+      "type": "object"
+    },
+    "TimeSlot": {
+      "additionalProperties": false,
+      "description": "Time slot inside a timetable leaf.",
+      "properties": {
+        "end": {
+          "description": "\"HH:MM\" or null for a point time.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "flag": {
+          "description": "True if the source carried a trailing '*'.",
+          "type": "boolean"
+        },
+        "note": {
+          "description": "Free-form text from `[…]`. Empty string if none.",
+          "type": "string"
+        },
+        "start": {
+          "description": "\"HH:MM\".",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "flag",
+        "note"
+      ],
+      "type": "object"
+    }
+  }
+}

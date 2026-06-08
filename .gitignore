@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.npmrc
+coverage/
+.vitest-cache/
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# Conformance fixtures derived from real church data must NEVER be committed.
+# Such fixtures use this prefix; the synthetic fixtures that ARE committed
+# use the manifest's "as" or source basename.
+test/conformance/fixtures/ch_*.json

@@ -1,0 +1,29 @@
+// Variable-driven seasonal variations around Easter.
+// Requires `pasqua` in env.variables (host-computed per year).
+
+#telefono: 0123 456789
+
+Messe:
+// Default weekly schedule
+lun-ven: 18:30
+sab: 17:30
+dom: 8:00, 10:30, 19:00
+
+// Lent (40 weekdays before Easter): Friday Stations of the Cross
+pasqua-42-pasqua-2:
+	ven: 15:00 [Via Crucis], 18:30
+
+// Easter week — special timetable
+pasqua-pasqua+6:
+	hol: 8:00, 10:30 [con il Te Deum], 19:00
+	lun-ven: 8:00, 18:30
+
+// Pentecost (Easter + 49 days)
+pasqua+49: 8:00, 10:30 [Pentecoste], 19:00
+
+// Christmas season: 25/12 through Epiphany (wrap-around at year end)
+25/12-6/1:
+	hol: 8:00, 10:30, 18:00 [in canto]
+
+// First Sunday of every month — solemn mass at 10:30
+hol>1/*: 10:30*

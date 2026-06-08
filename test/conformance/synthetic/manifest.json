@@ -1,0 +1,71 @@
+{
+  "_comment": "Fixture manifest. Each entry maps a synthetic source to one committed test/conformance/fixtures/<name>.json (its expected AST + day-map), along with the date range and override set used to produce it.",
+  "ranges": {
+    "2026-full": {
+      "start": { "y": 2026, "m": 1, "d": 1 },
+      "end":   { "y": 2026, "m": 12, "d": 31 }
+    },
+    "2026-and-jan-2027": {
+      "_why": "Exercises wrap-around intervals like 25/12-6/1 across the year boundary.",
+      "start": { "y": 2026, "m": 12, "d": 1 },
+      "end":   { "y": 2027, "m": 1, "d": 31 }
+    }
+  },
+  "overrides": {
+    "none": [],
+    "ambrosian-lent-2026": {
+      "_why": "Ambrosian-Lent override: suspends Messe (type_id=1) on Fridays during Lent (Easter -42d to -2d). Replayable for any year by recomputing from variables.pasqua[YYYY].",
+      "by_type": {
+        "1": [
+          {
+            "conditions": [
+              [
+                [
+                  { "type": "date", "value": [22, 2, 2026] },
+                  { "type": "date", "value": [3, 4, 2026] }
+                ]
+              ],
+              [
+                [
+                  { "type": "weekday", "value": "fri" },
+                  { "type": "weekday", "value": "fri" }
+                ]
+              ]
+            ],
+            "times": []
+          }
+        ]
+      }
+    }
+  },
+  "fixtures": [
+    { "source": "01-minimal.tabula",              "range": "2026-full",          "overrides": "none" },
+    { "source": "02-info-and-block.tabula",       "range": "2026-full",          "overrides": "none" },
+    { "source": "03-multi-block.tabula",          "range": "2026-full",          "overrides": "none" },
+    { "source": "04-comma-or-conditions.tabula",  "range": "2026-full",          "overrides": "none" },
+    { "source": "05-holiday-eve-specials.tabula", "range": "2026-full",          "overrides": "none" },
+    { "source": "06-bang-suffix.tabula",          "range": "2026-full",          "overrides": "none" },
+    { "source": "07-numeric-dates.tabula",        "range": "2026-full",          "overrides": "none" },
+    { "source": "08-wildcards-in-dates.tabula",   "range": "2026-full",          "overrides": "none" },
+    { "source": "09-d31-last-of-month.tabula",    "range": "2026-full",          "overrides": "none" },
+    { "source": "10-30-2-clamp.tabula",           "range": "2026-full",          "overrides": "none" },
+    { "source": "11-weekday-comparators.tabula",  "range": "2026-full",          "overrides": "none" },
+    { "source": "12-pasqua-arithmetic.tabula",    "range": "2026-full",          "overrides": "none" },
+    { "source": "13-corpus-variable.tabula",      "range": "2026-full",          "overrides": "none" },
+    { "source": "14-wrap-around.tabula",          "range": "2026-full",          "overrides": "none" },
+    { "source": "14-wrap-around.tabula",          "range": "2026-and-jan-2027",  "overrides": "none",                  "as": "14-wrap-around-cross-year" },
+    { "source": "15-nested-case-tree.tabula",     "range": "2026-full",          "overrides": "none" },
+    { "source": "16-deep-nested.tabula",          "range": "2026-full",          "overrides": "none" },
+    { "source": "17-time-formats.tabula",         "range": "2026-full",          "overrides": "none" },
+    { "source": "18-interval-block.tabula",       "range": "2026-full",          "overrides": "none" },
+    { "source": "19-multilingual-labels.tabula",  "range": "2026-full",          "overrides": "none" },
+    { "source": "20-multilingual-weekdays.tabula","range": "2026-full",          "overrides": "none" },
+    { "source": "21-comments.tabula",             "range": "2026-full",          "overrides": "none" },
+    { "source": "22-info-rich.tabula",            "range": "2026-full",          "overrides": "none" },
+    { "source": "23-flag-and-notes.tabula",       "range": "2026-full",          "overrides": "none" },
+    { "source": "24-last-match-wins.tabula",      "range": "2026-full",          "overrides": "none" },
+    { "source": "25-override-target.tabula",      "range": "2026-full",          "overrides": "ambrosian-lent-2026" },
+    { "source": "25-override-target.tabula",      "range": "2026-full",          "overrides": "none",                  "as": "25-override-target-no-overrides" },
+    { "source": "26-realistic-combo.tabula",      "range": "2026-full",          "overrides": "none" }
+  ]
+}

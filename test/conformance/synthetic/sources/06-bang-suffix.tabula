@@ -1,0 +1,5 @@
+// dom: matches Sundays AND civic holidays
+// dom!: matches Sundays ONLY (calendar weekday, no civic holiday inclusion)
+Messe:
+dom: 10:30
+dom!: 18:00

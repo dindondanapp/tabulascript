@@ -1,0 +1,6 @@
+Messe:
+pasqua: 11:00
+pasqua+49: 10:30
+pasqua-2: 15:00
+pasqua-42-pasqua-2:
+	ven: 18:00

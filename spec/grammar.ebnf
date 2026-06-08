@@ -1,0 +1,168 @@
+(* ───────────────────────────────────────────────────────────────────────── *)
+(*  TabulaScript Language Grammar                                           *)
+(*  Version: 1.0                                                            *)
+(*                                                                          *)
+(*  This file defines the SYNTACTIC structure only. Semantics — operator    *)
+(*  precedence, alias resolution, evaluation rules, override merging — are  *)
+(*  in spec/semantics.md.                                                    *)
+(* ───────────────────────────────────────────────────────────────────────── *)
+
+
+(* ━━━ Document structure ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ *)
+
+source          = { line } ;
+
+(* Every line falls into exactly one of five categories. Empty and comment  *)
+(* lines are skipped during parsing.                                        *)
+line            = info_line
+                | block_label_line
+                | case_line
+                | empty_line
+                | comment_line ;
+
+
+(* ━━━ Empty and comment lines ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ *)
+
+(* An empty line contains only optional whitespace and a newline. *)
+empty_line      = { " " | "\t" } , newline ;
+
+(* A comment line begins with "//" AFTER the leading whitespace has been   *)
+(* trimmed away (i.e. the first non-whitespace characters are "//"). The    *)
+(* "//" sequence is NOT recognised in any other position. There is no       *)
+(* block-comment syntax.                                                     *)
+comment_line    = { " " | "\t" } , "//" , { any_char_except_newline } , newline ;
+
+
+(* ━━━ Info blocks ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ *)
+
+(* Info lines start with "#" and bind a label to a value, optionally with  *)
+(* a "[detail]" suffix.                                                     *)
+info_line       = "#" , info_label , ":" , info_value ,
+                  [ "[" , info_detail , "]" ] , newline ;
+
+info_label      = { any_char_except_colon_or_newline } ;
+info_value      = { any_char_except_bracket_or_newline } ;
+info_detail     = { any_char_except_bracket_or_newline } ;
+
+
+(* ━━━ Timetable blocks ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ *)
+
+(* A timetable block opens with a label line ending in ":" and is followed *)
+(* by zero or more case_lines at level >= 0. The label is matched against  *)
+(* Env.timetableBlocks names case-insensitively.                            *)
+block_label_line = block_label , ":" , newline ;
+block_label      = { any_char_except_colon_or_newline } ;
+
+
+(* ━━━ Case lines ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ *)
+
+(*                                                                          *)
+(* Indentation is the number of leading TAB characters and NOTHING ELSE.   *)
+(* Spaces at the start of a line do not contribute to indentation and the  *)
+(* line is treated as level 0. Skipped levels (level > current chain depth *)
+(* + 1) are errors.                                                         *)
+(*                                                                          *)
+case_line       = indent , condition_or_chain , ":" , [ times ] , newline ;
+indent          = { "\t" } ;
+
+(* A condition is one or more comma-separated terms (OR semantics). Each   *)
+(* term is either a holiday/eve special alias OR a range.                  *)
+condition_or_chain = condition_term , { "," , condition_term } ;
+condition_term     = holiday_special | eve_special | range ;
+
+(* Holiday and eve specials are resolved against Env.keywords.            *)
+(* holidayAliases / eveAliases. A token matching one of these turns into  *)
+(* the corresponding wildcard interval — but ONLY as a single-operand     *)
+(* condition_term; in a range or as the LHS of "-", the token resolves as *)
+(* a weekday alias instead.                                                *)
+holiday_special = HOLIDAY_ALIAS ;
+eve_special     = EVE_ALIAS ;
+
+(* Range with a single endpoint becomes a point interval (start = end).   *)
+(* The "-" separator is overloaded with the subtract-days operator (see    *)
+(* date_expr / binop). They are disambiguated by lookahead: a top-level     *)
+(* "-" whose right-hand operand is a bare integer is subtraction; any other *)
+(* top-level "-" is the range separator. A range endpoint is never a bare   *)
+(* integer, so this is unambiguous. E.g. `easter-42-easter-2` is the range  *)
+(* [ easter-42 , easter-2 ].                                                 *)
+range           = date_expr , [ "-" , date_expr ] ;
+
+
+(* ━━━ Date expressions ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ *)
+
+(* CRITICAL: all four binary operators share a single precedence level    *)
+(* and are LEFT-ASSOCIATIVE. `a + b > c - d` parses as `(((a + b) > c) - d)`. *)
+(* There is deliberately no operator precedence.                          *)
+date_expr       = primary , { binop , primary } ;
+binop           = ">" | "<" | "+" | "-" ;
+
+primary         = weekday_alias
+                | numeric_date
+                | integer_days
+                | variable_name
+                | "(" , date_expr , ")" ;
+
+(* A weekday alias is any token matched against Env.keywords.weekdays     *)
+(* (after case-folding). The `!` suffix variants in the "hol" group are   *)
+(* recognised here but NOT in holiday_special — they mean "Sundays by    *)
+(* the calendar only, ignoring civic holidays".                            *)
+weekday_alias   = WEEKDAY_ALIAS ;
+
+(* Numeric date with optional year. A "*" component is a wildcard         *)
+(* (matches any value at evaluation time). Any day past the end of the     *)
+(* month is clamped to the month's last day at evaluation (so 30/2 → Feb   *)
+(* 28/29, 31/4 → Apr 30); the d == 31 idiom is the common case.            *)
+numeric_date    = day_part , "/" , month_part , [ "/" , year_part ] ;
+day_part        = "*" | digit_seq ;
+month_part      = "*" | digit_seq ;
+year_part       = "*" | digit_seq ;
+
+(* A bare integer (used as the right-hand side of "+" / "-" to express a *)
+(* day offset).                                                            *)
+integer_days    = digit_seq ;
+
+(* Variable names are user-defined. Any token not matched by an earlier   *)
+(* production is looked up in Env.variables. A variable name that         *)
+(* collides with any keyword alias is rejected at parse time.             *)
+variable_name   = { any_char_except_operator_or_paren_or_comma_or_space } ;
+
+
+(* ━━━ Time slots ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ *)
+
+(* A leaf may carry either a literal "-" (empty — "no times today") or    *)
+(* a comma-separated list of time_slots.                                  *)
+times           = "-" | time_slot , { "," , time_slot } ;
+
+time_slot       = time , [ "-" , time ] , [ "*" ] , [ "[" , note , "]" ] ;
+time            = HH , ":" , MM ;
+
+(* HH and MM are accepted in the ranges 0..24 and 0..60 respectively      *)
+(* (note the deliberate off-by-one).                                       *)
+HH              = digit_seq ;
+MM              = digit_seq ;
+note            = { any_char_except_bracket_or_newline } ;
+
+
+(* ━━━ Lexical tokens ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ *)
+
+digit_seq       = digit , { digit } ;
+digit           = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+newline         = "\n" | "\r\n" ;
+
+(* WEEKDAY_ALIAS, HOLIDAY_ALIAS, EVE_ALIAS are not lexical productions but *)
+(* runtime-table lookups against Env.keywords. The parser case-folds the   *)
+(* input token before lookup.                                              *)
+
+
+(* ━━━ Notes on production order and disambiguation ━━━━━━━━━━━━━━━━━━━━ *)
+(*                                                                          *)
+(* The `primary` alternation is ORDERED in the parser:                     *)
+(*   1. weekday_alias                                                       *)
+(*   2. holiday_special / eve_special (only at condition_term level)        *)
+(*   3. numeric_date                                                        *)
+(*   4. integer_days  (bare digits)                                         *)
+(*   5. variable_name                                                       *)
+(*                                                                          *)
+(* This ordering is load-bearing: a token like "lun" is a Monday alias    *)
+(* before it could be considered a variable name. A source that tries to  *)
+(* define a variable named "lun" raises a TabulaError at parse time.      *)

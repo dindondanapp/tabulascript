@@ -1,0 +1,6 @@
+// Three levels of indent — every leaf gets the full AND chain.
+Messe:
+lun-ven:
+	1/9-30/6:
+		hol: 11:30
+		eve: 18:00

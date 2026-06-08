@@ -1,0 +1,10 @@
+// This is a comment — full-line, recognised.
+//Another comment, no leading space.
+
+// Empty line above is allowed.
+
+Messe:
+// Comment INSIDE the block — recognised.
+lun-ven: 18:00
+sab: 17:00 [vigilia // not a comment inside a note]
+dom: 10:30

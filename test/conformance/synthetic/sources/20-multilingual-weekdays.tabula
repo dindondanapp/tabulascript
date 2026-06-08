@@ -1,0 +1,6 @@
+// English + Italian weekday aliases in the same source. The default keyword
+// table covers the it/en subset used here; the tables extend further (see keywords.ts).
+Messe:
+mon-fri: 18:00
+sat: 17:00
+dom: 10:30

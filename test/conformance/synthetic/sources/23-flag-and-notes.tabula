@@ -1,0 +1,6 @@
+// Cross-product of *-flag and [note] presence.
+Messe:
+lun: 18:00
+mar: 18:00*
+mer: 18:00 [con canto]
+gio: 18:00* [festivo con canto]

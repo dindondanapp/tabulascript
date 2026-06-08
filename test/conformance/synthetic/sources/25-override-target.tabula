@@ -1,0 +1,6 @@
+// Paired with the "ambrosian-lent-2026" override in the manifest — exercises
+// applyOverrides + the override-after-user-cases ordering rule.
+Messe:
+lun-ven: 18:00
+sab: 17:00
+dom: 8:00, 10:30, 19:00

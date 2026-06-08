@@ -1,0 +1,25 @@
+// A single file mixing block labels and weekday aliases across languages.
+// All resolve through the default polyglot keyword tables when each block
+// label is present in env.timetableBlocks[id].names.
+
+#telefono: 0123 456789
+#email: parish@example.org
+#sito web: example.org
+
+// Italian
+Messe:
+lun-ven: 18:00
+sab: 17:00
+dom: 8:00, 10:30
+
+// English (same type_id when env lists "Masses" as another name for it)
+Masses:
+mon-fri: 18:00
+sat: 17:00
+sun: 8:00, 10:30
+
+// Spanish — fully mixed; the parser resolves each token via Env.keywords
+Misas:
+lun-vie: 18:00
+sab: 17:00
+domingo: 8:00, 10:30

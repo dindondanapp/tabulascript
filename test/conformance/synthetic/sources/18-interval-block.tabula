@@ -1,0 +1,4 @@
+// Confessioni has allow_interval=true in synthetic env; mass-style block does not.
+Confessioni:
+ven: 17:00-18:30
+sab: 15:00-17:00 [a richiesta]
