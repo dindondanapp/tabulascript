@@ -80,10 +80,8 @@ export function parseTimes(text: string, line: number, intervalAllowed: boolean)
 
     // [note] suffix — strip first.
     if (chunk.endsWith("]")) {
+      // splitSlots guarantees a balanced, non-nested `[` in this chunk.
       const openIdx = chunk.indexOf("[");
-      if (openIdx < 0) {
-        throw new TabulaError("Invalid parentheses syntax in time slot", line);
-      }
       note = chunk.slice(openIdx + 1, -1).trim();
       chunk = chunk.slice(0, openIdx).trim();
     }
