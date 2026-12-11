@@ -2,6 +2,16 @@
 
 All notable changes to this package are documented here. The format is loosely based on [Keep a Changelog](https://keepachangelog.com/), and the project adheres to [Semantic Versioning](https://semver.org/) — with the additional invariant that `TabulaAST.version` is bumped on any breaking change to the AST schema.
 
+## [Unreleased]
+
+### Fixed
+
+- Time-slot notes may now contain commas: `18:00 [choir, organ], 20:00` parses as two slots, the first with the note `choir, organ`. The slot list is split only on commas outside `[...]`, as the grammar already specified. Before, such a line failed with "Invalid time syntax".
+
+### Changed
+
+- Brackets in a time-slot list are now checked strictly, per the grammar: at most one `[note]` per slot, at the end of the slot, with no brackets inside it. Unclosed `[`, stray `]`, nested `[`, a second note (`9:00 [a] [b]`) and text after a note each get an explicit error. **Breaking for malformed input:** the parser used to take everything from the first `[` to the last `]` as the note, so lines such as `9:00 [a]]`, `9:00 [[a]` or `9:00 [a] [b]` compiled before and now fail.
+
 ## [0.1.0] — 2026-06-08
 
 Initial public release. MIT licensed.

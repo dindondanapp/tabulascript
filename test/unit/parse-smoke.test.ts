@@ -180,6 +180,31 @@ describe("parse — happy paths", () => {
     ]);
   });
 
+  it("keeps commas inside a [note] as part of the note", () => {
+    const ast = parse("Messe:\nlun: 9:00 [coro, organo], 18:00* [a, b, c], 20:00\n", envFixture);
+    expect(ast.structure[1]?.[0]?.times).toEqual([
+      { start: "09:00", end: null, flag: false, note: "coro, organo" },
+      { start: "18:00", end: null, flag: true, note: "a, b, c" },
+      { start: "20:00", end: null, flag: false, note: "" },
+    ]);
+  });
+
+  it("accepts whitespace around notes and an empty note", () => {
+    const ast = parse("Messe:\nlun: 9:00[a,b] , 10:00 [] ,11:00\n", envFixture);
+    expect(ast.structure[1]?.[0]?.times).toEqual([
+      { start: "09:00", end: null, flag: false, note: "a,b" },
+      { start: "10:00", end: null, flag: false, note: "" },
+      { start: "11:00", end: null, flag: false, note: "" },
+    ]);
+  });
+
+  it("keeps commas inside a [note] on an interval slot", () => {
+    const ast = parse("Confessioni:\nsab: 16:00-17:30 [don Marco, don Luca]\n", envFixture);
+    expect(ast.structure[2]?.[0]?.times).toEqual([
+      { start: "16:00", end: "17:30", flag: false, note: "don Marco, don Luca" },
+    ]);
+  });
+
   it('returns no times for the "-" empty leaf', () => {
     const ast = parse("Messe:\nlun: -\n", envFixture);
     expect(ast.structure[1]?.[0]?.times).toEqual([]);
@@ -234,6 +259,26 @@ describe("parse — errors", () => {
     } catch (e) {
       expect(e).toBeInstanceOf(TabulaError);
       expect((e as TabulaError).message).toMatch(/single times/);
+    }
+  });
+
+  it.each([
+    ["Messe:\nlun: 9:00 [coro, organo\n", /Unclosed \[/],
+    ["Messe:\nlun: 9:00 coro], 10:00\n", /Unmatched \]/],
+    ["Messe:\nlun: 9:00 [a [b]]\n", /Nested \[/],
+    ["Messe:\nlun: 9:00 [a]]\n", /Unmatched \]/],
+    ["Messe:\nlun: 9:00 [a] [b]\n", /Only one \[note\]/],
+    ["Messe:\nlun: 9:00 [a], 10:00 [b] [c]\n", /Only one \[note\]/],
+    ["Messe:\nlun: 9:00 [a]*\n", /Unexpected text after \[note\]/],
+    ["Messe:\nlun: 9:00 []in alternanza]\n", /Unexpected text after \[note\]/],
+  ])("rejects malformed note brackets in %j", (source, message) => {
+    expect.assertions(3);
+    try {
+      parse(source, envFixture);
+    } catch (e) {
+      expect(e).toBeInstanceOf(TabulaError);
+      expect((e as TabulaError).message).toMatch(message);
+      expect((e as TabulaError).line).toBe(2);
     }
   });
 
