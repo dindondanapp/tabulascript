@@ -1,6 +1,6 @@
 {
   "name": "@dindondanapp/tabulascript",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "TabulaScript — reference TypeScript implementation of the DSL used by DinDonDan to describe church mass timetables. Pure, isomorphic, zero runtime dependencies.",
   "keywords": [
     "dsl",

@@ -2,7 +2,7 @@
 
 All notable changes to this package are documented here. The format is loosely based on [Keep a Changelog](https://keepachangelog.com/), and the project adheres to [Semantic Versioning](https://semver.org/) — with the additional invariant that `TabulaAST.version` is bumped on any breaking change to the AST schema.
 
-## [Unreleased]
+## [0.2.0] — 2026-12-11
 
 ### Fixed
 
