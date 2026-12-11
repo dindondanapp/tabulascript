@@ -140,6 +140,8 @@ time            = HH , ":" , MM ;
 (* (note the deliberate off-by-one).                                       *)
 HH              = digit_seq ;
 MM              = digit_seq ;
+(* A note may contain commas: the time_slot list is split only on commas *)
+(* outside "[" ... "]". Brackets don't nest.                              *)
 note            = { any_char_except_bracket_or_newline } ;
 
 

@@ -9,7 +9,8 @@
  *                                     bounds are intentionally off-by-one)
  *
  * The `[note]` capture is consumed BEFORE the trailing `*` flag, then
- * before the optional `-end` part. Notes are passed through verbatim.
+ * before the optional `-end` part. Notes are passed through verbatim and
+ * may contain commas: the slot list is split only on commas outside `[...]`.
  */
 
 import { TabulaError } from "../errors.js";
@@ -36,6 +37,32 @@ function parseTime(token: string, line: number): string {
 }
 
 /**
+ * Split a `times` payload into time-slot chunks on top-level commas, so
+ * commas inside a `[note]` stay part of the note. Brackets don't nest.
+ */
+function splitSlots(text: string, line: number): string[] {
+  const parts: string[] = [];
+  let inNote = false;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "[") {
+      if (inNote) throw new TabulaError("Nested [ in time slot note", line);
+      inNote = true;
+    } else if (c === "]") {
+      if (!inNote) throw new TabulaError("Unmatched ] in time slot", line);
+      inNote = false;
+    } else if (c === "," && !inNote) {
+      parts.push(text.slice(start, i));
+      start = i + 1;
+    }
+  }
+  if (inNote) throw new TabulaError("Unclosed [ in time slot", line);
+  parts.push(text.slice(start));
+  return parts;
+}
+
+/**
  * Parse a `times` payload. `intervalAllowed` reflects the timetable
  * block's `allow_interval` flag — when false, `HH:MM-HH:MM` is rejected.
  *
@@ -47,9 +74,7 @@ export function parseTimes(text: string, line: number, intervalAllowed: boolean)
   if (trimmed === "-") return [];
 
   const out: TimeSlot[] = [];
-  // Split on commas. Note: notes can't safely contain commas — the split
-  // would break them apart.
-  for (const raw of trimmed.split(",")) {
+  for (const raw of splitSlots(trimmed, line)) {
     let chunk = raw.trim();
     let note = "";
 

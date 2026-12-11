@@ -132,7 +132,7 @@ fri: 18:00*                     # trailing flag
 wed: -                          # empty leaf — no mass that day
 ```
 
-Times are normalised to canonical `HH:MM` at parse time (zero-padded). Notes survive into the AST verbatim.
+Times are normalised to canonical `HH:MM` at parse time (zero-padded). Notes survive into the AST verbatim and may contain commas (`18:00 [choir, organ]`).
 
 ### Operators
 
