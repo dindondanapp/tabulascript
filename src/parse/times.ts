@@ -38,23 +38,34 @@ function parseTime(token: string, line: number): string {
 
 /**
  * Split a `times` payload into time-slot chunks on top-level commas, so
- * commas inside a `[note]` stay part of the note. Brackets don't nest.
+ * commas inside a `[note]` stay part of the note. A slot has at most one
+ * note, it ends the slot, and brackets don't nest.
  */
 function splitSlots(text: string, line: number): string[] {
   const parts: string[] = [];
   let inNote = false;
+  let afterNote = false;
   let start = 0;
   for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (c === "[") {
-      if (inNote) throw new TabulaError("Nested [ in time slot note", line);
-      inNote = true;
-    } else if (c === "]") {
-      if (!inNote) throw new TabulaError("Unmatched ] in time slot", line);
-      inNote = false;
-    } else if (c === "," && !inNote) {
+    const c = text[i] as string;
+    if (inNote) {
+      if (c === "[") throw new TabulaError("Nested [ in time slot note", line);
+      if (c === "]") {
+        inNote = false;
+        afterNote = true;
+      }
+    } else if (c === ",") {
       parts.push(text.slice(start, i));
       start = i + 1;
+      afterNote = false;
+    } else if (c === "]") {
+      throw new TabulaError("Unmatched ] in time slot", line);
+    } else if (afterNote && c === "[") {
+      throw new TabulaError("Only one [note] per time slot", line);
+    } else if (afterNote && c.trim() !== "") {
+      throw new TabulaError("Unexpected text after [note] in time slot", line);
+    } else if (c === "[") {
+      inNote = true;
     }
   }
   if (inNote) throw new TabulaError("Unclosed [ in time slot", line);

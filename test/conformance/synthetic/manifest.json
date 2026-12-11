@@ -66,6 +66,7 @@
     { "source": "24-last-match-wins.tabula",      "range": "2026-full",          "overrides": "none" },
     { "source": "25-override-target.tabula",      "range": "2026-full",          "overrides": "ambrosian-lent-2026" },
     { "source": "25-override-target.tabula",      "range": "2026-full",          "overrides": "none",                  "as": "25-override-target-no-overrides" },
-    { "source": "26-realistic-combo.tabula",      "range": "2026-full",          "overrides": "none" }
+    { "source": "26-realistic-combo.tabula",      "range": "2026-full",          "overrides": "none" },
+    { "source": "27-notes-with-commas.tabula",    "range": "2026-full",          "overrides": "none" }
   ]
 }

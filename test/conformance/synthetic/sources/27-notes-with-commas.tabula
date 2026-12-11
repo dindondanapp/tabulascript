@@ -1,0 +1,6 @@
+// Commas inside [note]: the slot list splits only on commas outside brackets.
+Messe:
+lun: 18:00 [con coro, organo e archi]
+mer: 8:00, 18:00* [festivo, con canto], 20:00
+Confessioni:
+sab: 16:00-17:30 [don Marco, don Luca], 18:00-19:00
